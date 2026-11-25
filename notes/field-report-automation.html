@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<!-- 노트: 건설 현장 메신저 보고를 AI로 정리하는 자동화 구조 소개 글 -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>현장은 하던 대로, 정리는 AI가 — David Labs 노트</title>
+<meta name="description" content="IT 회사가 아닌 건설 소기업이 자체 AI를 만드는 방법을 찾고 있습니다. 메신저로 오가는 현장 보고와 Excel 계획을 Microsoft 365 위에서 AI로 잇는 구조입니다." />
+
+<meta property="og:title" content="현장은 하던 대로, 정리는 AI가 — 건설 소기업이 자체 AI를 만드는 방법" />
+<meta property="og:description" content="메신저로 오가는 현장 보고와 Excel 계획을 Microsoft 365 위에서 AI로 잇는 구조. 시험 단계의 기록입니다." />
+<meta property="og:type" content="article" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:image" content="https://davidlabs.co.kr/logo/favicon-512.png">
+<meta name="theme-color" content="#2B4A8C">
+
+<link rel="icon" href="../logo/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../logo/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../logo/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+
+<style>
+  /* ===== 디자인 토큰 (index.html과 같은 값) ===== */
+  :root{
+    --bg:#f2f2f3; --surface:#ffffff; --text:#1d1f20; --muted:#4a4d50; --border:#d5d6d8;
+    --accent:#2B4A8C; --accent-hover:#1d3466; --accent-dim:rgba(43,74,140,.08);
+    --highlight:#22B0D9; --radius:4px; --maxw:1080px; --readw:720px;
+    --mono:ui-monospace,SFMono-Regular,Menlo,"SF Mono",Consolas,"Liberation Mono",monospace;
+    --sans:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    --display:"Archivo","Pretendard",sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.75; -webkit-font-smoothing:antialiased;}
+  a{color:inherit; text-decoration:none;}
+  a:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px;}
+  .read{max-width:var(--readw); margin:0 auto; padding:0 24px;}
+  .muted{color:var(--muted);}
+
+  /* ===== 헤더 ===== */
+  header{position:sticky; top:0; z-index:50; background:rgba(242,242,243,.85); backdrop-filter:blur(10px); border-bottom:1px solid var(--border);}
+  .nav{display:flex; align-items:center; justify-content:space-between; height:62px;}
+  .brand img{display:block;}
+  .back{color:var(--muted); font-size:15px;}
+  .back:hover{color:var(--text);}
+
+  /* ===== 글 머리 ===== */
+  .head{padding:72px 0 40px; border-bottom:1px solid var(--border);}
+  .eyebrow{font-family:var(--mono); font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin:0 0 14px;}
+  h1{font-family:var(--display); font-size:clamp(28px,4.6vw,42px); line-height:1.25; letter-spacing:-0.015em; margin:0;}
+  h1 .sub{display:block; font-size:.62em; font-weight:600; color:var(--muted); margin-top:10px;}
+  .lead{margin:22px 0 0; font-size:18px; color:var(--muted);}
+  .badge{display:inline-block; font-family:var(--mono); font-size:12px; letter-spacing:.06em; color:var(--accent); background:var(--accent-dim); border:1px solid rgba(43,74,140,.25); padding:5px 11px; border-radius:var(--radius); margin-top:24px;}
+
+  /* ===== 본문 ===== */
+  article{padding:24px 0 88px;}
+  article h2{font-family:var(--display); font-size:clamp(21px,2.6vw,26px); line-height:1.3; margin:56px 0 14px; letter-spacing:-0.01em;}
+  article h3{font-size:18px; margin:32px 0 8px;}
+  article p{margin:0 0 14px;}
+  article ul{margin:0 0 14px; padding-left:1.2em;}
+  article li{margin-bottom:6px;}
+  article strong{font-weight:700;}
+
+  /* 흐름 4단계 */
+  .flow{display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin:24px 0 8px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface);}
+  .flow div{padding:18px 16px; border-left:1px solid var(--border);}
+  .flow div:first-child{border-left:0;}
+  .flow .n{display:block; font-family:var(--mono); font-size:12px; letter-spacing:.1em; color:var(--accent); margin-bottom:6px;}
+  .flow b{display:block; font-size:16px; margin-bottom:4px;}
+  .flow span.d{font-size:14px; color:var(--muted); line-height:1.55; display:block;}
+  @media(max-width:720px){
+    .flow{grid-template-columns:1fr 1fr;}
+    .flow div:nth-child(3){border-left:0;}
+    .flow div:nth-child(n+3){border-top:1px solid var(--border);}
+  }
+
+  /* 전체 흐름 그림 (인라인 SVG — 페이지 서체 그대로 사용) */
+  .fig{margin:28px 0 8px; padding:20px 16px 14px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);}
+  .fig svg{display:block; width:100%; max-width:560px; height:auto; margin:0 auto; font-family:var(--sans);}
+  .fig .t{font-size:17px; font-weight:700; fill:var(--text);}
+  .fig .sub, .fig .sub text{font-size:13.5px; fill:var(--muted);}
+  .fig .n-human{fill:#fff; stroke:var(--text); stroke-width:1.2;}
+  .fig .n-auto{fill:#eef1f7; stroke:var(--accent); stroke-width:1.2;}
+  .fig .n-auto.strong{stroke-width:2;}
+  .fig .dash{stroke-dasharray:5 4;}
+  .fig .accent-bar{fill:var(--highlight);}
+  .fig .ln{fill:none; stroke:var(--accent); stroke-width:1.5;}
+  .fig .ln.back{stroke-dasharray:5 4;} /* 답 받는 통로는 아직 자리 잡지 않음 → 시험 중 표시 */
+  .fig figcaption{margin-top:12px; font-size:14px; color:var(--muted); text-align:center;}
+  .note{background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:var(--radius); padding:16px 20px; margin:18px 0; font-size:15.5px;}
+  .chips{display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;}
+  .chip{font-family:var(--mono); font-size:13.5px; border:1px solid var(--border); background:var(--surface); padding:6px 14px; border-radius:var(--radius);}
+  .credit{margin-top:48px; padding-top:20px; border-top:1px solid var(--border); font-size:14px; color:var(--muted);}
+
+  /* ===== 푸터 ===== */
+  footer{border-top:1px solid var(--border); padding:36px 0; color:var(--muted); font-size:14px;}
+  .foot{display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:center;}
+  .foot a{text-decoration:underline; text-underline-offset:3px;}
+  .foot a:hover{color:var(--text);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="../" class="brand"><img src="../logo/davidlabs-horizontal.svg" alt="DAVIDLABS" height="20"></a>
+    <a href="../#notes" class="back">← 홈으로</a>
+  </div>
+</header>
+
+<div class="head">
+  <div class="read">
+    <p class="eyebrow">노트 · 2026년 11월</p>
+    <h1>현장은 하던 대로, 정리는 AI가<span class="sub">건설 소기업이 자체 AI를 만드는 방법을 찾고 있습니다</span></h1>
+    <p class="lead">현장 보고는 메신저로 오가고, 계획은 Excel에 있습니다. 이 둘을 회사가 이미 쓰는 Microsoft 365 위에서 AI로 잇는 구조를 한 건설 소기업에서 만들고 있습니다.</p>
+    <span class="badge">● 시험 단계</span>
+  </div>
+</div>
+
+<article>
+  <div class="read">
+
+    <p style="margin-top:32px;">IT 회사가 아닌 일반 건설사도 자체 AI를 가질 수 있을까요. 이 글은 한 건설 소기업에서 그 방법을 찾아 가는 기록입니다. 새 시스템을 들이는 대신, 현장이 이미 쓰는 메신저와 Excel, 회사가 이미 쓰는 Microsoft 365를 그대로 두고 그 위에 AI를 얹습니다. 아직 시험 단계이고, 완성된 제품이 아닙니다.</p>
+
+    <h2>무엇을 만드나</h2>
+    <ul>
+      <li>현장에서 메신저 단체방 여러 개로 올라오는 매일의 작업 보고(글, 사진, 손으로 쓴 양식)를 자동으로 모읍니다.</li>
+      <li>AI(Claude)가 그날의 글을 "작업" 기준으로 이어서 정리하고, 현장 관리자의 계획과 비교합니다.</li>
+      <li>자료만으로 알 수 없는 부분만 질문으로 만들어 현장 관리자에게 묻습니다.</li>
+      <li>끝날 때까지 지켜봐야 하는 미결 건을 게시판 카드로 띄워 두는 구조도 함께 시험하고 있습니다.</li>
+    </ul>
+
+    <h2>풀려는 문제</h2>
+    <p><strong>현장 정보가 흩어져 있습니다.</strong> 반장 보고, 품질 검사 글, 자재 요청이 단체방마다 따로 올라와서, 같은 작업의 이야기를 한곳에서 보기 어렵습니다.</p>
+    <p><strong>메신저 보고는 "오늘 한 일"만 보여 줍니다.</strong> 무엇을 하기로 했는지, 끝났는지는 현장 관리자의 계획 Excel에 있습니다. 둘을 나란히 놓아야 진행이 보입니다.</p>
+    <p><strong>경영진은 현장에 매일 있을 수 없습니다.</strong> 묻지 않아도 진행과 막힌 곳이 보이는 자료가 필요합니다.</p>
+    <p><strong>현장 사람의 일을 늘리면 오래 가지 않습니다.</strong> 그래서 새 양식을 요구하지 않고, 이미 올리는 글과 파일을 읽는 쪽으로 만듭니다.</p>
+    <p>그래서 방향은 이렇습니다. 현장 기록을 회사 시스템(Microsoft 365) 한곳에 모으고, 그 기록을 바탕으로 AI에게 물으면 답이 나오게 합니다.</p>
+
+    <h2>어떻게 푸나</h2>
+    <p>구조는 네 단계입니다. 원본 보관과 계획 Excel은 SharePoint가, 미결 건 게시판은 Planner가 맡습니다.</p>
+    <div class="flow" role="list">
+      <div role="listitem"><span class="n">01</span><b>모으기</b><span class="d">단체방 여러 개를 30분마다 수집</span></div>
+      <div role="listitem"><span class="n">02</span><b>읽고 잇기</b><span class="d">작업 단위로 묶고 계획과 비교</span></div>
+      <div role="listitem"><span class="n">03</span><b>묻기</b><span class="d">풀리지 않는 것만, 하루 3~5개</span></div>
+      <div role="listitem"><span class="n">04</span><b>보여 주기</b><span class="d">매일 정리, 매주 흐름, 미결 게시판</span></div>
+    </div>
+
+    <figure class="fig">
+      <svg viewBox="0 0 530 640" role="img" aria-labelledby="fig1-title">
+        <title id="fig1-title">전체 흐름: 메신저 단체방 여러 개를 30분마다 자동 수집해 SharePoint에 보관하고, AI가 계획 Excel과 비교해 분석한 뒤 매일 정리·질문, 조별 한 주 흐름, 미결 건 게시판으로 보여 준다. 현장 관리자의 답은 다음 분석에 반영된다.</title>
+        <defs>
+          <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#2B4A8C"/>
+          </marker>
+        </defs>
+
+        <!-- 범례 -->
+        <g class="sub">
+          <rect x="20" y="8" width="14" height="14" rx="2" class="n-human"/>
+          <text x="40" y="20">사람이 하는 곳</text>
+          <rect x="150" y="8" width="14" height="14" rx="2" class="n-auto"/>
+          <text x="170" y="20">자동으로 도는 곳</text>
+          <rect x="296" y="8" width="14" height="14" rx="2" class="n-human dash"/>
+          <text x="316" y="20">시험 중</text>
+        </g>
+
+        <!-- 1. 현장 -->
+        <rect x="20" y="48" width="300" height="64" rx="3" class="n-human"/>
+        <text x="40" y="75" class="t">메신저 단체방 여러 개</text>
+        <text x="40" y="98" class="sub">현장 · 글, 사진, 손글씨 양식</text>
+        <line x1="170" y1="112" x2="170" y2="144" class="ln" marker-end="url(#arw)"/>
+
+        <!-- 2. 수집 -->
+        <rect x="20" y="146" width="300" height="56" rx="3" class="n-auto"/>
+        <text x="40" y="172" class="t">자동 수집</text>
+        <text x="40" y="192" class="sub">30분마다</text>
+        <line x1="170" y1="202" x2="170" y2="230" class="ln" marker-end="url(#arw)"/>
+
+        <!-- 3. 보관 -->
+        <rect x="20" y="232" width="300" height="56" rx="3" class="n-auto"/>
+        <text x="40" y="258" class="t">SharePoint 보관</text>
+        <text x="40" y="278" class="sub">날짜별 · 원본은 고치지 않음</text>
+        <line x1="170" y1="288" x2="170" y2="316" class="ln" marker-end="url(#arw)"/>
+
+        <!-- 계획 Excel (사람) -->
+        <rect x="350" y="232" width="160" height="56" rx="3" class="n-human"/>
+        <text x="366" y="258" class="t">계획 Excel</text>
+        <text x="366" y="278" class="sub">현장 관리자가 작성</text>
+        <polyline points="430,288 430,336 324,336" class="ln" marker-end="url(#arw)"/>
+
+        <!-- 4. AI 분석 -->
+        <rect x="20" y="318" width="300" height="76" rx="3" class="n-auto strong"/>
+        <text x="40" y="346" class="t">AI 분석 (Claude)</text>
+        <text x="40" y="368" class="sub">작업 단위로 묶기 · 계획과 비교</text>
+        <text x="40" y="386" class="sub">현장 용어 기준표</text>
+        <rect x="20" y="318" width="4" height="76" class="accent-bar"/>
+
+        <!-- 분기 -->
+        <polyline points="170,394 170,414" class="ln"/>
+        <polyline points="93,414 417,414" class="ln"/>
+        <line x1="93" y1="414" x2="93" y2="436" class="ln" marker-end="url(#arw)"/>
+        <line x1="255" y1="414" x2="255" y2="436" class="ln" marker-end="url(#arw)"/>
+        <line x1="417" y1="414" x2="417" y2="436" class="ln" marker-end="url(#arw)"/>
+
+        <!-- 5. 결과 세 갈래 -->
+        <rect x="20" y="438" width="146" height="64" rx="3" class="n-auto"/>
+        <text x="34" y="464" class="t">매일 정리·질문</text>
+        <text x="34" y="486" class="sub">하루 3~5개</text>
+
+        <rect x="182" y="438" width="146" height="64" rx="3" class="n-auto"/>
+        <text x="196" y="464" class="t">조별 한 주 흐름</text>
+        <text x="196" y="486" class="sub">매주 한 장</text>
+
+        <rect x="344" y="438" width="146" height="64" rx="3" class="n-human dash"/>
+        <text x="358" y="464" class="t">미결 건 게시판</text>
+        <text x="358" y="486" class="sub">Planner · 손으로 올림</text>
+
+        <line x1="93" y1="502" x2="93" y2="536" class="ln" marker-end="url(#arw)"/>
+        <line x1="255" y1="502" x2="255" y2="536" class="ln" marker-end="url(#arw)"/>
+        <line x1="417" y1="502" x2="417" y2="536" class="ln dash" marker-end="url(#arw)"/>
+
+        <!-- 6. 사람 -->
+        <rect x="20" y="538" width="470" height="60" rx="3" class="n-human"/>
+        <text x="40" y="564" class="t">현장 관리자 · 경영진</text>
+        <text x="40" y="586" class="sub">읽고, 확인하고, 질문에 답함</text>
+
+        <!-- 되돌아오는 선: 답 → 다음 분석 -->
+        <polyline points="490,568 512,568 512,374 324,374" class="ln back" marker-end="url(#arw)"/>
+        <text x="338" y="366" class="sub">답 → 다음 분석에 반영</text>
+      </svg>
+      <figcaption>전체 흐름. 현장은 하던 대로 단체방에 올리고, 수집·보관·분석은 자동으로 돕니다. 점선은 아직 시험 중인 부분입니다.</figcaption>
+    </figure>
+
+    <h3>1. 모으기</h3>
+    <ul>
+      <li>현장 단체방 여러 개의 글과 사진을 30분마다 자동으로 가져옵니다. 사람이 대화를 내보내는 단계가 없습니다.</li>
+      <li>가져온 원본은 회사 SharePoint에 날짜별로 쌓습니다. 원본은 고치지 않고 보관합니다.</li>
+    </ul>
+
+    <h3>2. 읽고 잇기</h3>
+    <ul>
+      <li>AI가 그날의 글을 작업 단위로 묶습니다. 같은 작업에 대한 반장 보고, 품질 검사 글, 자재 요청을 하나로 잇습니다.</li>
+      <li>사진과 손글씨 양식은 설명 글로 바꿔 함께 읽습니다.</li>
+      <li>조 이름, 구역 이름, 작업 이름처럼 현장에서만 쓰는 말은 기준표로 쌓아 두고 다음 분석에 씁니다. 날이 갈수록 덜 틀립니다.</li>
+      <li>현장 관리자의 계획 Excel을 SharePoint에서 읽어, 계획한 것과 실제 보고를 비교합니다.</li>
+    </ul>
+
+    <h3>3. 묻기</h3>
+    <ul>
+      <li>자료로 풀리지 않는 것만 질문으로 만듭니다. 하루 3~5개까지입니다.</li>
+      <li>질문에는 AI의 추측을 먼저 적고 보기를 3개 이하로 줍니다. "맞다" 한마디로 답할 수 있게 하려는 것입니다.</li>
+      <li>다음 날 자료로 풀린 질문은 올리지 않습니다. 같은 질문을 다시 만들지 않도록 질문 기록을 둡니다.</li>
+      <li>사람을 탓하는 것으로 읽히는 질문은 만들지 않습니다.</li>
+    </ul>
+
+    <h3>4. 보여 주기</h3>
+    <ul>
+      <li><strong>매일</strong>: 작업별 정리와 그날의 질문.</li>
+      <li><strong>매주</strong>: 조별 한 주 작업 흐름 한 장. 첫 초안을 현장 관리자와 경영진에게 보여 주기 시작했습니다.</li>
+      <li><strong>미결 건 게시판(Microsoft Planner)</strong>: 사람은 하던 대로 메신저에서 일하고, AI가 내용을 읽어 카드를 만들고, 완료 신호가 보이면 다음 확인자에게 넘기고, 마지막 확인 뒤 완료 칸으로 옮기는 것이 목표 구조입니다. 지금은 AI가 정리한 것을 사람이 확인해 손으로 올립니다.</li>
+    </ul>
+
+    <h3>사람이 쥐고 있는 것</h3>
+    <div class="note">
+      AI는 읽고 정리하고 초안을 만듭니다. 회사 시스템을 바꾸는 일과 메일 발송은 사람이 직접 합니다.
+      AI의 정리가 몇 주 동안 맞는 것을 본 뒤에 자동 단계를 하나씩 늘립니다.
+      원본 보관함은 필요한 사람만 볼 수 있게 권한을 나눕니다.
+    </div>
+
+    <h3>만드는 방식</h3>
+    <p>Claude Code로 만듭니다. 한 대화에 모든 일을 담지 않고 분야별 세션으로 나누고, 세션이 끝날 때 다음 시작점과 결정의 이유를 적어 둡니다. 매일 분석 같은 반복 작업은 명령 하나로 돌게 만들었습니다.</p>
+
+    <h2>지금까지 된 것</h2>
+    <p>아직 초기입니다.</p>
+    <ul>
+      <li>단체방 여러 개가 30분마다 자동으로 수집됩니다.</li>
+      <li>매일 분석과 질문 목록이 만들어지고, 질문 기록이 쌓이고 있습니다. 그 가운데 여러 개는 다음 날 자료로 스스로 풀렸습니다.</li>
+      <li>조별 한 주 흐름 첫 초안을 만들어 공유했습니다.</li>
+      <li>미결 건 게시판에 시험 카드를 올려 검토하고 있습니다.</li>
+    </ul>
+    <p><strong>아직 안 된 것도 있습니다.</strong> 계획과 비교를 매일 이어 가는 방법을 찾고 있습니다. 현장의 답을 받는 통로가 아직 자리 잡지 않았습니다. 게시판은 아직 손으로 올립니다.</p>
+
+    <h2>배운 점</h2>
+    <p><strong>쓸모가 먼저입니다.</strong> 돌아가는 것보다 누가 그것을 보고 무엇을 하게 되는지를 먼저 확인합니다.</p>
+    <p><strong>메신저 보고는 절반입니다.</strong> 계획이 있어야 결과가 읽힙니다. 가장 좋은 자료는 이미 현장 관리자가 만들고 있었습니다.</p>
+    <p><strong>자동화는 조용히 멈춥니다.</strong> 수집이 하루 넘게 멈춘 것을 뒤늦게 안 적이 있습니다. 멈춘 것을 알아채는 장치가 자동화만큼 중요합니다.</p>
+    <p><strong>AI는 확인하지 않은 것을 사실처럼 말할 때가 있습니다.</strong> 그래서 확인한 것과 추정을 나눠 적게 하고, 틀린 곳을 현장이 짚어 주는 것을 검증으로 삼습니다.</p>
+    <p><strong>현장의 일을 늘리지 않습니다.</strong> 묻는 것은 적게, 답하기 쉽게.</p>
+
+    <h2>쓴 도구</h2>
+    <div class="chips">
+      <span class="chip">Claude Code</span>
+      <span class="chip">SharePoint</span>
+      <span class="chip">Teams</span>
+      <span class="chip">Planner</span>
+      <span class="chip">Power Automate</span>
+      <span class="chip">Microsoft Graph</span>
+      <span class="chip">Python</span>
+      <span class="chip">macOS 예약 실행</span>
+      <span class="chip">git</span>
+    </div>
+
+    <p class="credit">이 글은 Anthropic의 Claude를 이용해 작성했습니다. 회사·사람·거래처 이름은 쓰지 않았고, 사람은 역할로만 적었습니다.</p>
+  </div>
+</article>
+
+<footer>
+  <div class="wrap foot">
+    <a href="../"><img src="../logo/davidlabs-horizontal.svg" alt="DAVIDLABS" height="16"></a>
+    <div style="font-size:12.5px;">© 2026 David Labs. All rights reserved.</div>
+  </div>
+</footer>
+
+</body>
+</html>

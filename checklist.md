@@ -65,3 +65,13 @@
 
 ## 보류
 - davidlabs.kr HTTPS 경고 — 사용자가 그대로 두기로 함 (가비아 포워딩 서버가 *.gabia.com 인증서 사용)
+
+## 2026-11-25 노트 글: 건설 현장 보고 자동화
+- [x] 업무 세션에서 사실 메모 받음 → `docs/handoff/it-admin-ai-automation.md`
+- [x] 위치·제목 결정 (사용자): 새 페이지 + 첫 화면 링크, 제목 후보 2
+- [x] `notes/field-report-automation.html` 작성
+- [x] `index.html`에 `#notes` 섹션 + 카드 1개
+- [x] check_site.py ALL PASS, 1280px·390px 화면 확인
+- [ ] David 원고 검토 (ops 세션 요청: 올리기 전 한 번 읽음)
+- [x] 대표 그림(전체 흐름) — 업무 세션이 홈페이지 건을 맡지 않기로 해 이 세션에서 인라인 SVG로 직접 그림
+- [ ] 커밋·푸시 (사용자 확인 후)
