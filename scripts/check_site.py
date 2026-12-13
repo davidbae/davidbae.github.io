@@ -56,7 +56,8 @@ check("focus-visible 아웃라인", "outline:2px solid var(--accent); outline-of
 # 이메일
 mailtos = re.findall(r'href="mailto:([^"?]+)', HTML)
 check("mailto 5곳", len(mailtos) == 5)
-check("mailto 모두 iamdavidbae@gmail.com", all(m == "iamdavidbae@gmail.com" for m in mailtos))
+check("mailto 모두 contact@davidlabs.co.kr", all(m == "contact@davidlabs.co.kr" for m in mailtos))
+check("개인 메일 iamdavidbae@gmail.com 미사용", "iamdavidbae@gmail.com" not in HTML)
 check("david@davidlabs.co.kr 미사용", "david@davidlabs.co.kr" not in HTML)
 
 # 섹션 · 앵커
